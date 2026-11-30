@@ -164,6 +164,7 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
 .row.dense .lock{left:auto;right:-1cqh;top:-1cqh}
 .cli{margin-top:-.15cqh;font:700 .95cqh/1 Barlow,sans-serif;color:#9fc0d3;letter-spacing:.02em}
 #popCard .cli{font-size:1.3cqh}
+#popL[hidden],.popSec[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -265,7 +266,7 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
    f: fita da planilha (aba Estágio), 12 letras na ordem das colunas C→N:
       O = OK · N = NOK · G = ONGOING · - = não se aplica · _ = em branco            */
 /* data e hora da última atualização (aparece no rodapé) */
-const ULTIMA_ATUALIZACAO = "30/11/2026 · 09:56";
+const ULTIMA_ATUALIZACAO = "30/11/2026 · 10:13";
 /* defeitos encontrados na máquina 70 (abre no clique em "14 defeitos") */
 const DEFEITOS_70 = [
   "Capô com abertura/gap na guarnição",
@@ -370,6 +371,8 @@ const ETAPAS = [
     "33": {ordem:6, prox:"candidata exp. · ou 72"}
   }},
   {dia:"30/11", rot:"Início", base:3, titulo:"30/11 · início do dia", nota:"situação atual", semMv:true, mud:{
+    "70": {defeitos:null},
+    "84": {defeitos:null},
     "73": {lv:5, st:"pronta", f:"OOOOOOOOOO_NO"},
     "51": {f:"OOONNONOONNNN"},
     "74": {st:"andamento", txt:null},
@@ -624,6 +627,8 @@ stage.addEventListener("click", e => {
   document.getElementById("popL").innerHTML = L.length
     ? L.map(d => `<li data-n="${d.n}" class="${d.extra ? "extra" : ""}">${esc(d.t)}</li>`).join("")
     : '<li class="lev">Defeitos em levantamento - M.Jeronimo</li>';
+  const semLista = !L.length && t.st === "fim";
+  document.querySelector(".popSec").hidden = semLista; document.getElementById("popL").hidden = semLista;
   pop.hidden = false; document.getElementById("popX").focus();
 });
 document.getElementById("popX").addEventListener("click", fecharPop);
