@@ -145,7 +145,7 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
 .row.dense .t > svg{position:absolute;top:.5cqh;right:.5cqh;width:2.9cqh}
 .row.dense .hd{padding-right:3.2cqh}
 .row.dense .hd b{font-size:1.9cqh}
-.t{cursor:zoom-in}
+.t{cursor:default}
 .popBox .t{width:100%;cursor:default;transform:none;box-shadow:none;background:#0b1a29}
 .popBox .t svg{width:9cqh}
 .popBox .hd b{font-size:3.4cqh}
@@ -165,6 +165,9 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
 .cli{margin-top:-.15cqh;font:700 .95cqh/1 Barlow,sans-serif;color:#9fc0d3;letter-spacing:.02em}
 #popCard .cli{font-size:1.3cqh}
 #popL[hidden],.popSec[hidden]{display:none}
+.ch.qd{background:#ffffff2e;color:#fff}
+.t.pic{border:.16cqh dashed #ffffffb0}
+.t.pic > svg{opacity:.75}
 </style>
 </head>
 <body>
@@ -266,7 +269,7 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
    f: fita da planilha (aba Estágio), 12 letras na ordem das colunas C→N:
       O = OK · N = NOK · G = ONGOING · - = não se aplica · _ = em branco            */
 /* data e hora da última atualização (aparece no rodapé) */
-const ULTIMA_ATUALIZACAO = "01/12/2026 · 08:00";
+const ULTIMA_ATUALIZACAO = "01/12/2026 · 14:00";
 /* defeitos encontrados na máquina 70 (abre no clique em "14 defeitos") */
 const DEFEITOS_70 = [
   "Capô com abertura/gap na guarnição",
@@ -388,20 +391,33 @@ const ETAPAS = [
     "72": {ordem:4, lv:3, st:"dorme", prox:null, foco:null, f:"OOOONONOGNNN"},
     "50": {ordem:5, prox:"candidata exp."}
   }},
-  {dia:"01/12", rot:"Início", base:4, titulo:"01/12 · início do dia", nota:"situação atual", semMv:true, mud:{
+  {dia:"01/12", rot:"Início", base:4, titulo:"01/12 · início do dia", nota:"realizado", semMv:true, mud:{
     "70": {txt:"✓ Finalizada"},
     "84": {txt:"✓ Finalizada"},
     "73": {lv:6, st:"andamento", f:"OOOOOOOOOOOGO"},
     "74": {st:"andamento", txt:"Atrasada · deveria ter descido 30/11"},
     "79": {st:"bloqueado"}
   }},
-  {dia:"01/12", rot:"Fim do dia", base:6, titulo:"01/12 · fim do dia", nota:"meta", mud:{
+  {dia:"01/12", rot:"Tarde", base:6, titulo:"01/12 · atualização da tarde", nota:"situação atual", semMv:true, mud:{
+    "74": {lv:4.5, st:"andamento", txt:null, f:"OOOOOOOOOGNNO", qd:21},
+    "50": {f:"OOONOOONNNNN", qd:21, prox:"depois da 72"},
+    "51": {st:"", txt:"Ajustar porta", f:"OOOOOONOONNN_", qd:24},
+    "63": {st:"", txt:"Ajustar porta", f:"OOOOOOOOONNN_", qd:19},
+    "72": {f:"OOOOOONNNNNN", qd:30, prox:"próxima no exp."},
+    "69": {f:"OOONOOONNNNN", qd:20},
+    "71": {f:"OOONOOONNNNN", qd:21},
+    "73": {tag:"verif. chicote", qd:20},
+    "77": {f:"OOONOONNNNNN", qd:26},
+    "79": {f:"OOONOONNNNNN", qd:33},
+    "17": {pic:true},
+    "24": {pic:true},
+    "33": {pic:true}
+  }},
+  {dia:"01/12", rot:"Fim do dia", base:7, titulo:"01/12 · fim do dia", nota:"meta", mud:{
     "73": {ordem:1, lv:7, st:"fim", txt:null},
-    "24": {ordem:2, lv:6, st:"andamento", f:"NO_OO-NOOOOGO"},
-    "17": {ordem:3, lv:5, st:"pronta", f:"NO_OO-NOOO_NO"},
-    "74": {ordem:4, lv:4.5, st:"pronta", txt:null, f:"OOOOOONOO_NNO"},
-    "72": {ordem:5, lv:3, st:"andamento", prox:null, foco:null, f:"OOOONONOGNNN"},
-    "50": {ordem:6, prox:"próxima no exp."}
+    "74": {ordem:2, lv:5, st:"pronta", f:"OOOOOOOOOO_NO"},
+    "72": {ordem:3, lv:3, st:"andamento", prox:null, foco:null, f:"OOOOOONOGNNN"},
+    "50": {ordem:4, prox:"próxima no exp."}
   }}
 ];
 const NIVEIS = {
@@ -458,6 +474,7 @@ const linhaStatus = (t, r) => {
   if (t.st === "candidata") return `<span class="st cand">Sobe quem fechar porta + hídrico</span>`;
   if (t.st === "andamento") return `<span class="st go">${esc(t.txt || r.emCurso.join(", ") || "Em andamento")}</span>`;
   if (t.st === "dorme") return `<span class="st sleep">${t.txt ? esc(t.txt) : `Dorme em ${esc(r.emCurso.join(", ") || "posto")}`}</span>`;
+  if (!t.st && t.txt) return `<span class="st">${esc(t.txt)}</span>`;
   if (t.st === "aguardando") return t.txt ? `<span class="st wait">${esc(t.txt)}</span>` : `<span class="st wait">Aguardando ${esc((r.espera || "vaga").replace("Validação hídrico", "hídrico").toLowerCase())}</span>`;
   return "";
 };
@@ -472,10 +489,11 @@ const card = t => {
   if (t.tag && t.st !== "bloqueado") b.push(`<span class="badge ${t.c === "y" ? "y" : ""}">${esc(t.tag)}</span>`);
   if (t.tag2) b.push(`<span class="badge">${esc(t.tag2)}</span>`);
   const defb = t.defeitos && t.st !== "fim" ? `<span class="st"><button type="button" class="defbtn">${t.defeitos.length} defeitos</button></span>` : "";
-  const chips = t.st === "fim" ? "" : r.falta.length
-    ? `<div class="chips">${r.falta.map(n => `<span class="ch">${esc(n)}</span>`).join("")}</div>`
+  const qd = t.qd ? `<span class="ch qd">${t.qd} defeitos</span>` : "";
+  const chips = t.st === "fim" ? (qd ? `<div class="chips">${qd}</div>` : "") : (r.falta.length || qd)
+    ? `<div class="chips">${r.falta.map(n => `<span class="ch">${esc(n)}</span>`).join("")}${qd}</div>`
     : "";
-  return `<div class="t ${esc(t.st || "")} ${t.p ? "pri" : ""}" data-id="${esc(t.n)}">
+  return `<div class="t ${esc(t.st || "")} ${t.p ? "pri" : ""} ${t.pic ? "pic" : ""}" data-id="${esc(t.n)}">
     ${tractorSVG(t.c)}
     <div class="tx">
       <div class="hd"><b>${esc(t.n)}</b>${b.join("")}</div>
@@ -529,9 +547,9 @@ const WAVE = `<svg class="wl" viewBox="0 0 400 14" preserveAspectRatio="none" ar
 const setWL = () => { const rows = stage.querySelectorAll(".row"); if (rows.length < 3) return;
   tv.style.setProperty("--wl", (rows[3].offsetTop / stage.clientHeight * 100).toFixed(2) + "%"); };
 
-let modo = 6;
+let modo = 7;
 /* abre em "hoje"; botão de cima: hoje → próximo passo → volta para hoje; 24/11 e plano B pela linha do tempo */
-const INICIO = 6, FIM = 7;
+const INICIO = 7, FIM = 8;
 const proxima = k => k === INICIO ? FIM : INICIO;
 const render = () => {
   seed = 11;
@@ -630,7 +648,9 @@ document.getElementById("tlBtn").addEventListener("click", e => {
 const pop = document.getElementById("pop");
 const fecharPop = () => { pop.hidden = true; };
 const listaDef = t => (t.defeitos || []).map((d, i) => typeof d === "string" ? {n: i + 1, t: d} : d).sort((a, b) => a.n - b.n);
+const POPUP_ATIVO = false; /* pop-up de defeitos desativado; troque para true para religar */
 stage.addEventListener("click", e => {
+  if (!POPUP_ATIVO) return;
   const c = e.target.closest(".t"); if (!c) return;
   const t = dados(modo).find(x => x.n === c.dataset.id); if (!t) return;
   const L = listaDef(t), nx = L.filter(d => d.extra).length;
