@@ -266,7 +266,7 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
    f: fita da planilha (aba Estágio), 12 letras na ordem das colunas C→N:
       O = OK · N = NOK · G = ONGOING · - = não se aplica · _ = em branco            */
 /* data e hora da última atualização (aparece no rodapé) */
-const ULTIMA_ATUALIZACAO = "30/11/2026 · 10:13";
+const ULTIMA_ATUALIZACAO = "01/12/2026 · 08:00";
 /* defeitos encontrados na máquina 70 (abre no clique em "14 defeitos") */
 const DEFEITOS_70 = [
   "Capô com abertura/gap na guarnição",
@@ -370,7 +370,7 @@ const ETAPAS = [
     "72": {ordem:6, prox:"candidata exp. · ou 33"},
     "33": {ordem:6, prox:"candidata exp. · ou 72"}
   }},
-  {dia:"30/11", rot:"Início", base:3, titulo:"30/11 · início do dia", nota:"situação atual", semMv:true, mud:{
+  {dia:"30/11", rot:"Início", base:3, titulo:"30/11 · início do dia", nota:"realizado", semMv:true, mud:{
     "70": {defeitos:null},
     "84": {defeitos:null},
     "73": {lv:5, st:"pronta", f:"OOOOOOOOOO_NO"},
@@ -387,6 +387,21 @@ const ETAPAS = [
     "74": {ordem:3, lv:4, st:"andamento", txt:"Em retorno", f:"OOOOOONOONNN"},
     "72": {ordem:4, lv:3, st:"dorme", prox:null, foco:null, f:"OOOONONOGNNN"},
     "50": {ordem:5, prox:"candidata exp."}
+  }},
+  {dia:"01/12", rot:"Início", base:4, titulo:"01/12 · início do dia", nota:"situação atual", semMv:true, mud:{
+    "70": {txt:"✓ Finalizada"},
+    "84": {txt:"✓ Finalizada"},
+    "73": {lv:6, st:"andamento", f:"OOOOOOOOOOOGO"},
+    "74": {st:"andamento", txt:"Atrasada · deveria ter descido 30/11"},
+    "79": {st:"bloqueado"}
+  }},
+  {dia:"01/12", rot:"Fim do dia", base:6, titulo:"01/12 · fim do dia", nota:"meta", mud:{
+    "73": {ordem:1, lv:7, st:"fim", txt:null},
+    "24": {ordem:2, lv:6, st:"andamento", f:"NO_OO-NOOOOGO"},
+    "17": {ordem:3, lv:5, st:"pronta", f:"NO_OO-NOOO_NO"},
+    "74": {ordem:4, lv:4.5, st:"pronta", txt:null, f:"OOOOOONOO_NNO"},
+    "72": {ordem:5, lv:3, st:"andamento", prox:null, foco:null, f:"OOOONONOGNNN"},
+    "50": {ordem:6, prox:"próxima no exp."}
   }}
 ];
 const NIVEIS = {
@@ -438,7 +453,7 @@ const ler = t => {
 
 const linhaStatus = (t, r) => {
   if (t.st === "bloqueado") return `<span class="st blk">Bloqueado${t.tag ? " · " + esc(t.tag) : ""}</span>`;
-  if (t.st === "fim") return `<span class="st ok">Em finalização${t.defeitos ? ` · <button type="button" class="defbtn">${t.defeitos.length} defeitos</button>` : ""}</span>`;
+  if (t.st === "fim") return `<span class="st ok">${t.txt ? esc(t.txt) : "Em finalização"}${t.defeitos ? ` · <button type="button" class="defbtn">${t.defeitos.length} defeitos</button>` : ""}</span>`;
   if (t.st === "pronta") return `<span class="st ok">✓ ${esc(NIVEIS[t.lv].nm)}</span>`;
   if (t.st === "candidata") return `<span class="st cand">Sobe quem fechar porta + hídrico</span>`;
   if (t.st === "andamento") return `<span class="st go">${esc(t.txt || r.emCurso.join(", ") || "Em andamento")}</span>`;
@@ -514,9 +529,9 @@ const WAVE = `<svg class="wl" viewBox="0 0 400 14" preserveAspectRatio="none" ar
 const setWL = () => { const rows = stage.querySelectorAll(".row"); if (rows.length < 3) return;
   tv.style.setProperty("--wl", (rows[3].offsetTop / stage.clientHeight * 100).toFixed(2) + "%"); };
 
-let modo = 4;
+let modo = 6;
 /* abre em "hoje"; botão de cima: hoje → próximo passo → volta para hoje; 24/11 e plano B pela linha do tempo */
-const INICIO = 4, FIM = 5;
+const INICIO = 6, FIM = 7;
 const proxima = k => k === INICIO ? FIM : INICIO;
 const render = () => {
   seed = 11;
