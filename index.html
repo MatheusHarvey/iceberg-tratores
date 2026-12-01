@@ -166,8 +166,8 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
 #popCard .cli{font-size:1.3cqh}
 #popL[hidden],.popSec[hidden]{display:none}
 .ch.qd{background:#ffffff2e;color:#fff}
-.t.pic{border:.16cqh dashed #ffffffb0}
-.t.pic > svg{opacity:.75}
+.t.pic{border:.16cqh dashed #ffffff90;background:#1c2730e0;filter:grayscale(.7) brightness(.78)}
+.t.pic > svg{opacity:.8}
 </style>
 </head>
 <body>
@@ -269,7 +269,7 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
    f: fita da planilha (aba Estágio), 12 letras na ordem das colunas C→N:
       O = OK · N = NOK · G = ONGOING · - = não se aplica · _ = em branco            */
 /* data e hora da última atualização (aparece no rodapé) */
-const ULTIMA_ATUALIZACAO = "01/12/2026 · 14:00";
+const ULTIMA_ATUALIZACAO = "01/12/2026 · 14:07";
 /* defeitos encontrados na máquina 70 (abre no clique em "14 defeitos") */
 const DEFEITOS_70 = [
   "Capô com abertura/gap na guarnição",
@@ -406,12 +406,12 @@ const ETAPAS = [
     "72": {f:"OOOOOONNNNNN", qd:30, prox:"próxima no exp."},
     "69": {f:"OOONOOONNNNN", qd:20},
     "71": {f:"OOONOOONNNNN", qd:21},
-    "73": {tag:"verif. chicote", qd:20},
+    "73": {qd:20},
     "77": {f:"OOONOONNNNNN", qd:26},
     "79": {f:"OOONOONNNNNN", qd:33},
     "17": {pic:true},
     "24": {pic:true},
-    "33": {pic:true}
+    "33": {pic:true, tag2:"verif. chicote"}
   }},
   {dia:"01/12", rot:"Fim do dia", base:7, titulo:"01/12 · fim do dia", nota:"meta", mud:{
     "73": {ordem:1, lv:7, st:"fim", txt:null},
