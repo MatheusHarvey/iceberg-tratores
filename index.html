@@ -168,6 +168,8 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
 .ch.qd{background:#ffffff2e;color:#fff}
 .t.pic{border:.16cqh dashed #ffffff90;background:#1c2730e0;filter:grayscale(.7) brightness(.78)}
 .t.pic > svg{opacity:.8}
+.badge.qg{background:var(--nok);color:#fff}
+.row.dense.poucos .t{width:19cqh}
 </style>
 </head>
 <body>
@@ -269,7 +271,7 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
    f: fita da planilha (aba Estágio), 12 letras na ordem das colunas C→N:
       O = OK · N = NOK · G = ONGOING · - = não se aplica · _ = em branco            */
 /* data e hora da última atualização (aparece no rodapé) */
-const ULTIMA_ATUALIZACAO = "01/12/2026 · 14:07";
+const ULTIMA_ATUALIZACAO = "02/12/2026 · 14:43";
 /* defeitos encontrados na máquina 70 (abre no clique em "14 defeitos") */
 const DEFEITOS_70 = [
   "Capô com abertura/gap na guarnição",
@@ -398,7 +400,7 @@ const ETAPAS = [
     "74": {st:"andamento", txt:"Atrasada · deveria ter descido 30/11"},
     "79": {st:"bloqueado"}
   }},
-  {dia:"01/12", rot:"Tarde", base:6, titulo:"01/12 · atualização da tarde", nota:"situação atual", semMv:true, mud:{
+  {dia:"01/12", rot:"Tarde", base:6, titulo:"01/12 · atualização da tarde", nota:"realizado", semMv:true, mud:{
     "74": {lv:4.5, st:"andamento", txt:null, f:"OOOOOOOOOGNNO", qd:21},
     "50": {f:"OOONOOONNNNN", qd:21, prox:"depois da 72"},
     "51": {st:"", txt:"Ajustar porta", f:"OOOOOONOONNN_", qd:24},
@@ -418,6 +420,21 @@ const ETAPAS = [
     "74": {ordem:2, lv:5, st:"pronta", f:"OOOOOOOOOO_NO"},
     "72": {ordem:3, lv:3, st:"andamento", prox:null, foco:null, f:"OOOOOONOGNNN"},
     "50": {ordem:4, prox:"próxima no exp."}
+  }},
+  {dia:"02/12", rot:"Meio do dia", base:8, titulo:"02/12 · tarde (14h30)", nota:"situação atual", semMv:true, mud:{
+    "70": {oculta:true},
+    "84": {oculta:true},
+    "74": {lv:5, st:"andamento", f:"OOOOOOOOOOGNO"},
+    "63": {lv:5, st:"andamento", txt:"Em finalização p/ inspeção final", f:"OOOOOOOOOO_NO"},
+    "51": {lv:5, st:"andamento", txt:"Em finalização p/ inspeção final", f:"OOOOOONOOO_NO"},
+    "77": {tagR:"QG6", lv:3, f:"OOONOON_GNNN"},
+    "79": {tagR:"QG6"},
+    "72": {lv:4, st:"aguardando", txt:null, f:"OOOOOONOONNNN"}
+  }},
+  {dia:"02/12", rot:"Fim do dia", base:9, titulo:"02/12 · fim do dia", nota:"meta", mud:{
+    "74": {ordem:1, lv:6, st:"andamento", f:"OOOOOOOOOOOGO"},
+    "51": {ordem:2, st:"pronta", txt:null, f:"OOOOOONOOO_NO"},
+    "77": {tag2:"dorme no exp."}
   }}
 ];
 const NIVEIS = {
@@ -488,6 +505,7 @@ const card = t => {
   if (t.doa) b.push('<span class="badge dn">doadora</span>');
   if (t.tag && t.st !== "bloqueado") b.push(`<span class="badge ${t.c === "y" ? "y" : ""}">${esc(t.tag)}</span>`);
   if (t.tag2) b.push(`<span class="badge">${esc(t.tag2)}</span>`);
+  if (t.tagR) b.push(`<span class="badge qg">${esc(t.tagR)}</span>`);
   const defb = t.defeitos && t.st !== "fim" ? `<span class="st"><button type="button" class="defbtn">${t.defeitos.length} defeitos</button></span>` : "";
   const qd = t.qd ? `<span class="ch qd">${t.qd} defeitos</span>` : "";
   const chips = t.st === "fim" ? (qd ? `<div class="chips">${qd}</div>` : "") : (r.falta.length || qd)
@@ -518,7 +536,7 @@ const dados = k => {
     Object.assign(o, m);
     if (m.lv && m.lv !== t.lv && !semMv) o.mv = t.lv;
     return o;
-  });
+  }).filter(t => !t.oculta);
 };
 
 /* contorno do iceberg: largura (% da coluna) em cada fronteira, do topo do nível 6 à base do nível 1 */
@@ -547,9 +565,9 @@ const WAVE = `<svg class="wl" viewBox="0 0 400 14" preserveAspectRatio="none" ar
 const setWL = () => { const rows = stage.querySelectorAll(".row"); if (rows.length < 3) return;
   tv.style.setProperty("--wl", (rows[3].offsetTop / stage.clientHeight * 100).toFixed(2) + "%"); };
 
-let modo = 7;
+let modo = 9;
 /* abre em "hoje"; botão de cima: hoje → próximo passo → volta para hoje; 24/11 e plano B pela linha do tempo */
-const INICIO = 7, FIM = 8;
+const INICIO = 9, FIM = 10;
 const proxima = k => k === INICIO ? FIM : INICIO;
 const render = () => {
   seed = 11;
@@ -557,11 +575,11 @@ const render = () => {
   stage.innerHTML = ordem.map((lv, i) => {
     const N = NIVEIS[lv];
     const aqui = lista.filter(t => t.lv === lv).sort((a, b) => peso(a) - peso(b));
-    const ocup = aqui.filter(t => t.st === "andamento" || t.st === "dorme").length;
+    const ocup = aqui.filter(t => t.st === "andamento" || t.st === "dorme" || t.st === "bloqueado").length;
     const tag = N.cap
       ? `<span class="tag ${ocup >= N.cap ? "cap" : ""}">1 por vez · ${ocup}/${N.cap}</span>`
       : "";
-    return `<section data-lv="${lv}" class="row dense ${lv === 7 ? "sky" : lv >= 5 ? "up" : "dn"}">
+    return `<section data-lv="${lv}" class="row dense ${aqui.length && aqui.length <= 2 ? "poucos " : ""}${lv === 7 ? "sky" : lv >= 5 ? "up" : "dn"}">
       <div class="lab">
         <span class="lv">Nível ${lv}</span>
         <span class="nm">${esc(N.nm)}</span>
@@ -584,7 +602,7 @@ const render = () => {
   document.getElementById("mode").innerHTML = `<b>${esc(E.titulo)}</b> · ${E.nota ? esc(E.nota) : `${nMov} movimentos`}`;
   const go = document.getElementById("go");
   const prox = proxima(modo);
-  go.textContent = modo === FIM ? "↺ Voltar ao início do dia" : prox === FIM ? `▶ Ver fim do dia ${ETAPAS[FIM].dia}` : `▶ Ver ${ETAPAS[INICIO].dia}`;
+  go.textContent = modo === FIM ? "↺ Voltar à situação atual" : prox === FIM ? `▶ Ver fim do dia ${ETAPAS[FIM].dia}` : `▶ Ver ${ETAPAS[INICIO].dia}`;
   go.classList.toggle("back", modo === FIM);
   document.querySelector(".tv").classList.toggle("planoB", !!E.plano);
   document.querySelectorAll(".tl button").forEach(bt => {
