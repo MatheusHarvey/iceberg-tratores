@@ -273,7 +273,7 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
    f: fita da planilha (aba Estágio), 12 letras na ordem das colunas C→N:
       O = OK · N = NOK · G = ONGOING · - = não se aplica · _ = em branco            */
 /* data e hora da última atualização (aparece no rodapé) */
-const ULTIMA_ATUALIZACAO = "02/12/2026 · 17:55";
+const ULTIMA_ATUALIZACAO = "03/12/2026 · 13:03";
 /* defeitos encontrados na máquina 70 (abre no clique em "14 defeitos") */
 const DEFEITOS_70 = [
   "Capô com abertura/gap na guarnição",
@@ -438,22 +438,27 @@ const ETAPAS = [
     "51": {ordem:2, st:"pronta", txt:null, f:"OOOOOONOOO_NO"},
     "77": {tag2:"dorme no exp."}
   }},
-  {dia:"03/12", rot:"Manhã", base:10, titulo:"03/12 · manhã", nota:"previsão", semMv:true, mud:{
+  {dia:"03/12", rot:"Manhã", base:10, titulo:"03/12 · manhã", nota:"realizado", semMv:true, mud:{
     "73": {qd:14},
     "51": {txt:"Próx. inspeção final"},
     "77": {tag2:null},
     "71": {lf:true, tagY:"Learning Factory"}
   }},
-  {dia:"03/12", rot:"Fim do dia", base:11, titulo:"03/12 · fim do dia", nota:"meta", mud:{
+  {dia:"03/12", rot:"Meio do dia", base:11, titulo:"03/12 · meio do dia", nota:"situação atual", semMv:true, mud:{
+    "74": {st:"andamento", txt:"Em finalização"},
+    "51": {lv:6, st:"andamento", txt:null, f:"OOOOOOOOOOOGO"},
+    "63": {st:"pronta", txt:"Próx. inspeção final", f:"OOOOOOOOOO_NO"},
+    "17": {lf:true, tagY:"Learning Factory"}
+  }},
+  {dia:"03/12", rot:"Fim do dia", base:12, titulo:"03/12 · fim do dia", nota:"meta", mud:{
     "74": {ordem:1, lv:7, st:"fim", txt:null},
     "51": {ordem:1, lv:7, st:"fim", txt:null, f:"OOOOOOOOOOOOO"},
     "63": {ordem:2, lv:6, st:"dorme", txt:null, f:"OOOOOOOOOOOGO"},
     "72": {ordem:3, lv:5, st:"andamento", txt:"Em finalização p/ inspeção final", f:"OOOOOONOOO_NO"},
-    "77": {ordem:4, lv:4, tag2:"dorme no retorno", f:"OOOOOONOONNN_"},
-    "50": {ordem:5, lv:3, st:"andamento", prox:null, f:"OOOOOOOOGNNN"},
-    "69": {ordem:6, prox:"próxima no exp.", f:"OOOOOOONNNNN"},
-    "79": {f:"OOOOOONNNNNN"},
-    "71": {lf:false, tagY:null}
+    "77": {tag2:"retorna hoje ou dorme no exp.?", f:"OOOOOON_GNNN"},
+    "50": {prox:"sobe se a 77 retornar", f:"OOOOOOONNNNN"},
+    "69": {prox:"depois da 50", f:"OOOOOOONNNNN"},
+    "79": {f:"OOOOOONNNNNN"}
   }}
 ];
 const NIVEIS = {
@@ -585,9 +590,9 @@ const WAVE = `<svg class="wl" viewBox="0 0 400 14" preserveAspectRatio="none" ar
 const setWL = () => { const rows = stage.querySelectorAll(".row"); if (rows.length < 3) return;
   tv.style.setProperty("--wl", (rows[3].offsetTop / stage.clientHeight * 100).toFixed(2) + "%"); };
 
-let modo = 11;
+let modo = 12;
 /* abre em "hoje"; botão de cima: hoje → próximo passo → volta para hoje; 24/11 e plano B pela linha do tempo */
-const INICIO = 11, FIM = 12;
+const INICIO = 12, FIM = 13;
 const proxima = k => k === INICIO ? FIM : INICIO;
 const render = () => {
   seed = 11;
