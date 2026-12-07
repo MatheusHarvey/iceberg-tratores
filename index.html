@@ -172,6 +172,7 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
 .row.dense.poucos .t{width:19cqh}
 .t.lf{border:.18cqh solid var(--yel);filter:brightness(.62) grayscale(.25)}
 .badge.lfb{background:var(--yel);color:#0b1a29}
+#go[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -273,7 +274,7 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
    f: fita da planilha (aba Estágio), 12 letras na ordem das colunas C→N:
       O = OK · N = NOK · G = ONGOING · - = não se aplica · _ = em branco            */
 /* data e hora da última atualização (aparece no rodapé) */
-const ULTIMA_ATUALIZACAO = "04/12/2026 · 07:59";
+const ULTIMA_ATUALIZACAO = "07/12/2026 · 14:50";
 /* defeitos encontrados na máquina 70 (abre no clique em "14 defeitos") */
 const DEFEITOS_70 = [
   "Capô com abertura/gap na guarnição",
@@ -460,7 +461,7 @@ const ETAPAS = [
     "69": {prox:"depois da 50", f:"OOOOOOONNNNN"},
     "79": {f:"OOOOOONNNNNN"}
   }},
-  {dia:"04/12", rot:"Início", base:13, titulo:"04/12 · início do dia", nota:"situação atual", semMv:true, mud:{
+  {dia:"04/12", rot:"Início", base:13, titulo:"04/12 · início do dia", nota:"realizado", semMv:true, mud:{
     "73": {qd:14, tagR:"paralama"},
     "74": {qd:14, tagR:"paralama"},
     "51": {lv:6, st:"andamento", txt:null, f:"OOOOOOOOOOOGO"},
@@ -476,6 +477,18 @@ const ETAPAS = [
     "63": {ordem:2, lv:6, st:"", txt:"Em finalização", f:"OOOOOOOOOOOGO"},
     "72": {ordem:3, lv:5, st:"pronta", txt:"Pronta p/ inspeção final", f:"OOOOOONOOO_NO"},
     "77": {tag2:"retorna da exp?"}
+  }},
+  {dia:"07/12", rot:"Hoje", base:15, titulo:"07/12 · situação atual", nota:"atualizado às 14h40", semMv:true, mud:{
+    "51": {qd:14},
+    "50": {f:"OOOOOOONNNNN"},
+    "17": {lf:false, tagY:null},
+    "63": {lv:7, st:"fim", txt:null, tagR:"paralama", qd:14, f:"OOOOOOOOOOOOO"},
+    "72": {lv:6, st:"andamento", txt:null, qd:30, f:"OOOOOONOOOOGO"},
+    "69": {qd:20, f:"OOOOOOONNNNN"},
+    "71": {lf:false, tagY:null, qd:21, f:"OOOOOOONNNNN"},
+    "77": {lv:4.5, st:"bloqueado", tag2:null, qd:26, f:"OOOOOONOO_NNO"},
+    "79": {qd:33, f:"OOOOOONNNNNN"},
+    "33": {tag2:null}
   }}
 ];
 const NIVEIS = {
@@ -607,10 +620,10 @@ const WAVE = `<svg class="wl" viewBox="0 0 400 14" preserveAspectRatio="none" ar
 const setWL = () => { const rows = stage.querySelectorAll(".row"); if (rows.length < 3) return;
   tv.style.setProperty("--wl", (rows[3].offsetTop / stage.clientHeight * 100).toFixed(2) + "%"); };
 
-let modo = 14;
+let modo = 16;
 /* abre em "hoje"; botão de cima: hoje → próximo passo → volta para hoje; 24/11 e plano B pela linha do tempo */
-const INICIO = 14, FIM = 15;
-const proxima = k => k === INICIO ? FIM : INICIO;
+const INICIO = 16, FIM = null; /* sem meta de fim do dia por enquanto */
+const proxima = k => (FIM === null ? (k === INICIO ? 0 : INICIO) : (k === INICIO ? FIM : INICIO));
 const render = () => {
   seed = 11;
   const lista = dados(modo);
@@ -644,8 +657,9 @@ const render = () => {
   document.getElementById("mode").innerHTML = `<b>${esc(E.titulo)}</b> · ${E.nota ? esc(E.nota) : `${nMov} movimentos`}`;
   const go = document.getElementById("go");
   const prox = proxima(modo);
-  go.textContent = modo === FIM ? "↺ Voltar à situação atual" : prox === FIM ? `▶ Ver fim do dia ${ETAPAS[FIM].dia}` : `▶ Ver ${ETAPAS[INICIO].dia}`;
-  go.classList.toggle("back", modo === FIM);
+  go.hidden = FIM === null && modo === INICIO;
+  go.textContent = FIM === null ? "↺ Voltar à situação atual" : modo === FIM ? "↺ Voltar à situação atual" : prox === FIM ? `▶ Ver fim do dia ${ETAPAS[FIM].dia}` : `▶ Ver ${ETAPAS[INICIO].dia}`;
+  go.classList.toggle("back", FIM === null || modo === FIM);
   document.querySelector(".tv").classList.toggle("planoB", !!E.plano);
   document.querySelectorAll(".tl button").forEach(bt => {
     bt.classList.toggle("on", +bt.dataset.k === modo);
@@ -694,7 +708,7 @@ const trocar = alvo => {
 
 document.getElementById("go").addEventListener("click", () => trocar(proxima(modo)));
 document.addEventListener("keydown", e => {
-  if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); const pr = proxima(modo); if (pr) trocar(pr); }
+  if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); const pr = FIM === null ? (modo === INICIO ? null : INICIO) : proxima(modo); if (pr !== null) trocar(pr); }
   if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); if (modo > 0) trocar(ETAPAS[modo].base); }
 });
 document.getElementById("tl").innerHTML = ETAPAS.map((e, k) =>
