@@ -274,7 +274,7 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
    f: fita da planilha (aba Estágio), 12 letras na ordem das colunas C→N:
       O = OK · N = NOK · G = ONGOING · - = não se aplica · _ = em branco            */
 /* data e hora da última atualização (aparece no rodapé) */
-const ULTIMA_ATUALIZACAO = "07/12/2026 · 14:50";
+const ULTIMA_ATUALIZACAO = "07/12/2026 · 15:36";
 /* defeitos encontrados na máquina 70 (abre no clique em "14 defeitos") */
 const DEFEITOS_70 = [
   "Capô com abertura/gap na guarnição",
@@ -480,12 +480,12 @@ const ETAPAS = [
   }},
   {dia:"07/12", rot:"Hoje", base:15, titulo:"07/12 · situação atual", nota:"atualizado às 14h40", semMv:true, mud:{
     "51": {qd:14},
-    "50": {f:"OOOOOOONNNNN"},
+    "50": {lv:5, st:"andamento", txt:"Em finalização p/ inspeção final", prox:null, f:"OOOOOOOOOO_NO"},
     "17": {lf:false, tagY:null},
     "63": {lv:7, st:"fim", txt:null, tagR:"paralama", qd:14, f:"OOOOOOOOOOOOO"},
     "72": {lv:6, st:"andamento", txt:null, qd:30, f:"OOOOOONOOOOGO"},
-    "69": {qd:20, f:"OOOOOOONNNNN"},
-    "71": {lf:false, tagY:null, qd:21, f:"OOOOOOONNNNN"},
+    "69": {qd:20, prox:null, f:"OOOOOOONNNNN"},
+    "71": {lf:false, tagY:null, qd:21, prox:"próxima no exp.", f:"OOOOOOONNNNN"},
     "77": {lv:4.5, st:"bloqueado", tag2:null, qd:26, f:"OOOOOONOO_NNO"},
     "79": {qd:33, f:"OOOOOONNNNNN"},
     "33": {tag2:null}
