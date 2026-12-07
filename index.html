@@ -173,6 +173,8 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
 .t.lf{border:.18cqh solid var(--yel);filter:brightness(.62) grayscale(.25)}
 .badge.lfb{background:var(--yel);color:#0b1a29}
 #go[hidden]{display:none}
+.rtags{display:flex;flex-wrap:wrap;gap:.2cqh}
+.rtags .badge{font-size:.88cqh;padding:.2cqh .28cqh}
 </style>
 </head>
 <body>
@@ -274,7 +276,7 @@ footer{position:relative;padding:.9cqh 7.4cqh 1.1cqh 9.4cqh;background:var(--sea
    f: fita da planilha (aba Estágio), 12 letras na ordem das colunas C→N:
       O = OK · N = NOK · G = ONGOING · - = não se aplica · _ = em branco            */
 /* data e hora da última atualização (aparece no rodapé) */
-const ULTIMA_ATUALIZACAO = "07/12/2026 · 15:36";
+const ULTIMA_ATUALIZACAO = "07/12/2026 · 17:00";
 /* defeitos encontrados na máquina 70 (abre no clique em "14 defeitos") */
 const DEFEITOS_70 = [
   "Capô com abertura/gap na guarnição",
@@ -479,16 +481,18 @@ const ETAPAS = [
     "77": {tag2:"retorna da exp?"}
   }},
   {dia:"07/12", rot:"Hoje", base:15, titulo:"07/12 · situação atual", nota:"atualizado às 14h40", semMv:true, mud:{
-    "51": {qd:14},
-    "50": {lv:5, st:"andamento", txt:"Em finalização p/ inspeção final", prox:null, f:"OOOOOOOOOO_NO"},
+    "51": {qd:14, tagR:["R. Capô","R. Porta","Paralamas"]},
+    "50": {lv:5, st:"andamento", txt:"Em finalização p/ inspeção final", prox:null, f:"OOOOOOOOOO_NO", tagR:["R. Capô","R. Porta","Paralamas"]},
     "17": {lf:false, tagY:null},
-    "63": {lv:7, st:"fim", txt:null, tagR:"paralama", qd:14, f:"OOOOOOOOOOOOO"},
-    "72": {lv:6, st:"andamento", txt:null, qd:30, f:"OOOOOONOOOOGO"},
-    "69": {qd:20, prox:null, f:"OOOOOOONNNNN"},
-    "71": {lf:false, tagY:null, qd:21, prox:"próxima no exp.", f:"OOOOOOONNNNN"},
-    "77": {lv:4.5, st:"bloqueado", tag2:null, qd:26, f:"OOOOOONOO_NNO"},
-    "79": {qd:33, f:"OOOOOONNNNNN"},
-    "33": {tag2:null}
+    "63": {lv:7, st:"fim", txt:null, qd:14, f:"OOOOOOOOOOOOO", tagR:["R. Capô","R. Porta","Paralamas"]},
+    "72": {lv:6, st:"andamento", txt:null, qd:30, f:"OOOOOONOOOOGO", tagR:["R. Capô","R. Porta","Paralamas"]},
+    "69": {qd:20, prox:null, f:"OOOOOOONNNNN", tagR:["R. Capô","R. Porta","Paralamas"]},
+    "71": {lf:false, tagY:null, qd:21, prox:"próxima no exp.", f:"OOOOOOONNNNN", tagR:["R. Capô","R. Porta","Paralamas"]},
+    "77": {lv:4.5, st:"bloqueado", tag2:null, qd:26, f:"OOOOOONOO_NNO", tagR:["QG6","R. Capô","R. Porta","Paralamas"]},
+    "79": {qd:33, f:"OOOOOONNNNNN", tagR:["QG6","R. Capô","R. Porta","Paralamas"]},
+    "33": {tag2:null},
+    "73": {tagR:["R. Capô","R. Porta","Paralamas"]},
+    "74": {tagR:["R. Capô","R. Porta","Paralamas"]}
   }}
 ];
 const NIVEIS = {
@@ -559,7 +563,7 @@ const card = t => {
   if (t.doa) b.push('<span class="badge dn">doadora</span>');
   if (t.tag && t.st !== "bloqueado") b.push(`<span class="badge ${t.c === "y" ? "y" : ""}">${esc(t.tag)}</span>`);
   if (t.tag2) b.push(`<span class="badge">${esc(t.tag2)}</span>`);
-  if (t.tagR) b.push(`<span class="badge qg">${esc(t.tagR)}</span>`);
+  const rt = [].concat(t.tagR || []);
   if (t.tagY) b.push(`<span class="badge lfb">${esc(t.tagY)}</span>`);
   const defb = t.defeitos && t.st !== "fim" ? `<span class="st"><button type="button" class="defbtn">${t.defeitos.length} defeitos</button></span>` : "";
   const qd = t.qd ? `<span class="ch qd">${t.qd} defeitos</span>` : "";
@@ -570,6 +574,7 @@ const card = t => {
     ${tractorSVG(t.c)}
     <div class="tx">
       <div class="hd"><b>${esc(t.n)}</b>${b.join("")}</div>
+      ${rt.length ? `<div class="rtags">${rt.map(x => `<span class="badge qg">${esc(x)}</span>`).join("")}</div>` : ""}
       ${CLI_CURTO[t.n] ? `<span class="cli">${esc(CLI_CURTO[t.n])}</span>` : ""}
       ${linhaStatus(t, r)}
       ${defb}
